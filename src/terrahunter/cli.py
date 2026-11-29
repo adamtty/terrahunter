@@ -361,7 +361,7 @@ def write_private(path: str, text: str) -> None:
     """Write an output file, refusing a symlink at the path (a planted link can't redirect the write)."""
     flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_CLOEXEC", 0)
     try:
-        fd = os.open(path, flags, 0o644)
+        fd = os.open(path, flags, 0o600)
     except OSError as e:
         raise TerrahunterError(f"can't write {path}: {e.strerror}") from e
     with os.fdopen(fd, "w", encoding="utf-8") as fh:
