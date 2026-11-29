@@ -2,6 +2,7 @@
 module boundaries, and holes show up as unknown nodes."""
 
 import json
+import os
 
 import pytest
 
@@ -180,8 +181,12 @@ def test_output_files_are_readable_only_by_their_owner(tmp_path):
     # the output maps out the estate's weak spots: other users on the machine shouldn't be able to read it
     write(tmp_path, {"main.tf": 'provider "aws" {}\n'})
     out = tmp_path / "graph.json"
-    with pytest.raises(SystemExit):
-        cli.main([str(tmp_path), "--graph-json", str(out)])
+    old = os.umask(0)  # so the mode asked for is the mode the file gets, whatever the machine's umask
+    try:
+        with pytest.raises(SystemExit):
+            cli.main([str(tmp_path), "--graph-json", str(out)])
+    finally:
+        os.umask(old)
     assert out.stat().st_mode & 0o077 == 0
 
 
